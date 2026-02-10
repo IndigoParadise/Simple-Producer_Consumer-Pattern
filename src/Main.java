@@ -5,17 +5,27 @@ public class Main {
 
         // create the key
         final MyKeyHolder keyHolder = new MyKeyHolder();
-        MyBuffer buffer = new MyBuffer();
+        MyRingBuffer buffer = new MyRingBuffer(100);
         MyProducer producer =  new MyProducer();
         MyConsumer consumer = new MyConsumer();
         Runnable  producerTask = () ->{
             for(int i = 0; i < 100; i++ ){
-                producer.produce(buffer,keyHolder);
+                try {
+                    producer.produce(buffer);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
             }
         };
         Runnable consumerTask = () ->{
             for(int i = 0; i < 100; i++ ){
-                consumer.consume(buffer,keyHolder);
+                try {
+                    consumer.consume(buffer);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
             }
         };
         Thread producerThread = new Thread(producerTask);

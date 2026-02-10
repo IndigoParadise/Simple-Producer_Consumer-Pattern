@@ -3,18 +3,8 @@ import java.util.concurrent.ThreadLocalRandom;
 public class MyProducer {
 
 
-    void produce(MyBuffer buffer,MyKeyHolder keyHolder) {
-        synchronized (keyHolder.getKey()) {
-            if(buffer.isFull()){
-                try{
-                    keyHolder.getKey().wait();
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }
-            buffer.addValue(generateRandomValue());
-            keyHolder.getKey().notifyAll();
-        }
+    void produce(MyRingBuffer buffer) throws InterruptedException {
+            buffer.put(generateRandomValue());
     }
 
     private int generateRandomValue(){
